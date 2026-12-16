@@ -2,32 +2,216 @@
    Loaded from Hostfully > Agency Settings > White Labeling > CSS URL.
    Only changes how the pages look. It can't touch listing content, prices, payments or bookings.
    Undo: clear the CSS URL box in Hostfully.
-   Hooks: Hostfully puts the class hf-dbs on the page body and data-testid on each block.
-   If Hostfully renames them, a rule simply stops applying and the page falls back to Hostfully's own look.
-   v1, 16 Dec 2026 (UPTAY LTD) */
+   Hooks: Hostfully puts the class hf-dbs on the page body, its colours in --hf-colors-* variables,
+   and data-testid on each block. If Hostfully renames them, a rule simply stops applying and the
+   page falls back to Hostfully's own look.
+   v2, 16 Dec 2026 (UPTAY LTD): matches fairwayescapes.co.uk (bottle green, DM Serif Display and Inter,
+   same nav and footer feel) and removes what a one house site doesn't need. */
 
-/* 1. Reviews: hide the Reviews tab and section while there are no reviews to show
-      (Hostfully otherwise shows a 0.0 rating). They come back on their own once Hostfully has review
-      text it can show. Airbnb review text can't be shown there, so Airbnb ratings alone stay hidden. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap');
+
+/* ---------- Brand colours (Hostfully's theme colours, set in Agency Settings, overridden here) ---------- */
+html:root {
+  --hf-colors-primary: #0A3B2E !important;   /* buttons, footer */
+  --hf-colors-secondary: #0A3B2E !important; /* header, headings, tabs */
+}
+body.hf-dbs {
+  background-color: #FDFDFC !important;
+}
+/* Hostfully's full width hero is a scrollbar wider than the page on Windows, which adds a sideways scroll */
+html {
+  overflow-x: clip;
+}
+
+/* ---------- Brand type ---------- */
+body.hf-dbs,
+body.hf-dbs button,
+body.hf-dbs input,
+body.hf-dbs select,
+body.hf-dbs textarea,
+body.hf-dbs p,
+body.hf-dbs li,
+body.hf-dbs label {
+  font-family: Inter, Arial, sans-serif !important;
+}
+.hf-dbs h1,
+.hf-dbs h2,
+.hf-dbs h3,
+.hf-dbs [data-testid="agency-headline"],
+.hf-dbs [data-testid="welcome-title"],
+.hf-dbs [data-testid="booking-widget-total"] {
+  font-family: 'DM Serif Display', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Header: like the site nav (bottle green, logo at the same size) ---------- */
+.hf-dbs [data-testid="common-header"] {
+  box-shadow: none !important;
+  padding-top: 10px !important;      /* 72px tall, same as the site nav */
+  padding-bottom: 10px !important;
+}
+.hf-dbs [data-testid="common-header"] > div {
+  max-width: 1400px !important;      /* logo lines up with the page content */
+}
+.hf-dbs [data-testid="logo-link"] img {
+  height: 52px !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+/* ---------- Property page ---------- */
+.hf-dbs [data-testid="information"] {
+  padding-top: 40px !important;
+}
+.hf-dbs [data-testid="information-name"] {
+  color: #0A3B2E !important;
+  font-size: 40px !important;
+  line-height: 1.15 !important;
+}
+.hf-dbs [data-testid="property-description"] h3 {
+  color: #0A3B2E !important;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+}
+/* Long listing text: calmer line spacing, so the blank lines between points aren't so tall */
+.hf-dbs [data-testid="property-description"] p {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  color: #0A3B2E !important;
+}
+/* US spelling in Hostfully's heading */
+.hf-dbs [data-testid="information-neighbourhood"] h3 { font-size: 0 !important; }
+.hf-dbs [data-testid="information-neighbourhood"] h3::after { content: 'Neighbourhood'; font-size: 24px; }
+
+/* Address, guests and bedrooms line, and the section tabs in brand green */
+.hf-dbs [data-testid="information-address"],
+.hf-dbs [data-testid^="information-"][data-testid$="-tag"],
+.hf-dbs [data-testid="page-links"] a {
+  color: #0A3B2E !important;
+}
+/* The tabs bar sticks to the top as you scroll: same background as the page, not a white box */
+.hf-dbs [data-testid="page-links"] {
+  background-color: #FDFDFC !important;
+}
+
+/* Booking box */
+.hf-dbs [data-testid="booking-widget-total"] {
+  color: #0A3B2E !important;
+  font-size: 30px !important;
+}
+.hf-dbs [data-testid="property-details-widget"] [data-testid="app-button"] {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+
+/* Home and search pages */
+.hf-dbs [data-testid="welcome-title"] {
+  color: #0A3B2E !important;
+  font-size: 34px !important;
+}
+.hf-dbs main h2:not([data-testid^="agency-"]),
+.hf-dbs main h3,
+.hf-dbs [data-testid="welcome-content"],
+.hf-dbs [data-testid="property-card-public-name"],
+.hf-dbs [data-testid^="property-card-"][data-testid$="-tag"] {
+  color: #0A3B2E !important;
+}
+
+/* ---------- Removed: things a one house site doesn't need ---------- */
+.hf-dbs [data-testid="search-filter-component"],              /* Where / When / Who bar: dates go in the booking box */
+.hf-dbs [data-testid="mobile-search-toggle"],
+.hf-dbs [data-testid="home-link"],                             /* Home and Book Now in the header */
+.hf-dbs [data-testid="book-now-link"],
+.hf-dbs [data-testid="mobile-menu-button"],                    /* phone menu that only held those two */
+.hf-dbs [data-testid="common-footer"] a[href="/"]:not([data-testid]),
+.hf-dbs [data-testid="common-footer"] a[href="/search"],       /* Home and Book Now in the footer */
+.hf-dbs [data-testid="common-footer-agency-phone"],            /* the site footer shows email only */
+.hf-dbs [data-testid="information-notes"],                     /* repeats the description almost word for word */
+.hf-dbs [data-testid="promoCode-field-container"],             /* no promo codes in use */
+.hf-dbs [data-testid="booking-widget-total-currency"] {        /* "GBP" after the price */
+  display: none !important;
+}
+
+/* Reviews: hidden while Hostfully has no review text to show (it shows a 0.0 rating otherwise).
+   They come back on their own once there's review text. Airbnb review text can't be shown there. */
 .hf-dbs [data-testid="property-reviews"]:has([data-testid="reviews-empty"]),
 .hf-dbs:has([data-testid="reviews-empty"]) [data-testid="page-link-reviews"] {
   display: none !important;
 }
 
-/* 2. Search button: white magnifier on the grey circle.
-      Header and footer share one grey, so Hostfully's icon was the same colour as its circle. */
-.hf-dbs [data-testid="icon-submit-button"] {
-  color: #fff !important;
+/* ---------- Footer: like the site footer ---------- */
+/* Same width as the page, logo with contact underneath, no divider */
+.hf-dbs [data-testid="common-footer"] {
+  padding: 64px 0 !important;
+}
+.hf-dbs [data-testid="common-footer"] > * {
+  width: 100% !important;
+  max-width: 1440px !important;      /* same box as the page content above */
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  box-sizing: border-box !important;
+}
+.hf-dbs [data-testid="common-footer"] > hr {
+  display: none !important;
+}
+.hf-dbs [data-testid="agency-info"] {
+  align-items: flex-start !important;
+  text-align: left !important;
+  margin-top: 24px !important;
+  gap: 4px;
+}
+/* Same logo as the site footer (flag emblem and wordmark) */
+.hf-dbs [data-testid="agency-logo"] img {
+  content: url('https://cdn.prod.website-files.com/6a43f3f8a18c8c3b96a60749/6a4430799194819dd489f2f4_FE_logo-white.svg');
+  width: 200px !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.hf-dbs [data-testid="common-footer-agency-email"]::before {
+  content: 'Contact';
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+/* The website link reads as a proper way back */
+.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"] {
+  font-size: 0 !important;
+}
+.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"]::after {
+  content: 'Back to fairwayescapes.co.uk  \2192';
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"] {
+  margin-top: 12px !important;
 }
 
-/* 3. Phones: white menu icon in the grey header (it blended in). */
-.hf-dbs [data-testid="mobile-menu-button"] {
-  color: #fff !important;
+/* ---------- Tablets ---------- */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  /* Two cards a row, so the guests and bedrooms line isn't cut off with dots */
+  .hf-dbs .infinite-scroll-component > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
-/* 4. Phones: property cards full width, so the name and the guests, bedrooms and bathrooms line aren't squashed and cut off. */
+/* ---------- Phones ---------- */
 @media (max-width: 575.98px) {
+  /* Property cards full width, so the name and details aren't squashed and cut off */
   .hf-dbs .infinite-scroll-component > div {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .hf-dbs [data-testid="information"] {
+    padding-top: 0 !important;       /* the page already has 50px above it on phones */
+  }
+  .hf-dbs [data-testid="information-name"] {
+    font-size: 30px !important;
+  }
+  .hf-dbs [data-testid="logo-link"] img {
+    height: 44px !important;
   }
 }
