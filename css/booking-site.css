@@ -1,0 +1,32 @@
+/* Fairway Escapes: styling for the Hostfully direct booking site (book.fairwayescapes.co.uk)
+   Loaded from Hostfully > Agency Settings > White Labeling > CSS URL.
+   Only changes how the pages look. It can't touch listing content, prices, payments or bookings.
+   Undo: clear the CSS URL box in Hostfully.
+   Hooks: Hostfully puts the class hf-dbs on the page body and data-testid on each block.
+   If Hostfully renames them, a rule simply stops applying and the page falls back to Hostfully's own look.
+   v1, 16 Dec 2026 (UPTAY LTD) */
+
+/* 1. Reviews: hide the Reviews tab and section while there are no reviews to show
+      (Hostfully otherwise shows a 0.0 rating). They come back on their own once real reviews exist. */
+.hf-dbs [data-testid="property-reviews"]:has([data-testid="reviews-empty"]),
+.hf-dbs:has([data-testid="reviews-empty"]) [data-testid="page-link-reviews"] {
+  display: none !important;
+}
+
+/* 2. Search button: white magnifier on the grey circle.
+      Header and footer share one grey, so Hostfully's icon was the same colour as its circle. */
+.hf-dbs [data-testid="icon-submit-button"] {
+  color: #fff !important;
+}
+
+/* 3. Phones: white menu icon in the grey header (it blended in). */
+.hf-dbs [data-testid="mobile-menu-button"] {
+  color: #fff !important;
+}
+
+/* 4. Phones: property cards full width, so the name and the guests, bedrooms and bathrooms line aren't squashed and cut off. */
+@media (max-width: 575.98px) {
+  .hf-dbs .infinite-scroll-component > div {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
