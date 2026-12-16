@@ -7,7 +7,8 @@
    v1, 16 Dec 2026 (UPTAY LTD) */
 
 /* 1. Reviews: hide the Reviews tab and section while there are no reviews to show
-      (Hostfully otherwise shows a 0.0 rating). They come back on their own once real reviews exist. */
+      (Hostfully otherwise shows a 0.0 rating). They come back on their own once Hostfully has review
+      text it can show. Airbnb review text can't be shown there, so Airbnb ratings alone stay hidden. */
 .hf-dbs [data-testid="property-reviews"]:has([data-testid="reviews-empty"]),
 .hf-dbs:has([data-testid="reviews-empty"]) [data-testid="page-link-reviews"] {
   display: none !important;
