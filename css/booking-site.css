@@ -5,15 +5,17 @@
    Hooks: Hostfully puts the class hf-dbs on the page body, its colours in --hf-colors-* variables,
    and data-testid on each block. If Hostfully renames them, a rule simply stops applying and the
    page falls back to Hostfully's own look.
-   v6, 16 Dec 2026 (UPTAY LTD): matches fairwayescapes.co.uk (bottle green, DM Serif Display and Inter,
+   v7, Dec 2026 (UPTAY LTD): matches fairwayescapes.co.uk (bottle green, DM Serif Display and Inter,
    same nav and footer feel) and removes what a one house site doesn't need. */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap');
 
-/* ---------- Brand colours (Hostfully's theme colours, set in Agency Settings, overridden here) ---------- */
+/* ---------- Brand colours ---------- */
+/* Hostfully's two theme colours (Agency Settings > Direct Booking Website) are set to the same green.
+   These lines are a backup, so the pages stay green even if those settings are changed. */
 html:root {
-  --hf-colors-primary: #0A3B2E !important;   /* buttons, footer */
-  --hf-colors-secondary: #0A3B2E !important; /* header, headings, tabs */
+  --hf-colors-primary: #0A3B2E !important;   /* Hostfully: "buttons and tabs" */
+  --hf-colors-secondary: #0A3B2E !important; /* Hostfully: "header and accents" */
 }
 body.hf-dbs {
   background-color: #FDFDFC !important;
@@ -27,7 +29,7 @@ html {
 body.hf-dbs,
 body.hf-dbs button,
 body.hf-dbs input,
-body.hf-dbs select,
+body.hf-dbs select,                /* no dropdowns today: a safety net, as browsers don't pass fonts into them */
 body.hf-dbs textarea,
 body.hf-dbs p,
 body.hf-dbs li,
@@ -39,7 +41,8 @@ body.hf-dbs label {
 .hf-dbs h3,
 .hf-dbs [data-testid="agency-headline"],
 .hf-dbs [data-testid="welcome-title"],
-.hf-dbs [data-testid="booking-widget-total"] {
+.hf-dbs [data-testid="booking-widget-total"],
+.hf-dbs [data-testid="property-card-price-line"] > span:first-child {
   font-family: 'DM Serif Display', Georgia, serif !important;
   font-weight: 400 !important;
   letter-spacing: -0.005em;
@@ -71,6 +74,25 @@ body.hf-dbs label {
   width: auto !important;
   max-width: none !important;
 }
+/* The logo (header and footer) stays put instead of sending guests to the booking site home page,
+   which Hostfully links it to */
+.hf-dbs [data-testid="common-header"] [data-testid="logo-link"],
+.hf-dbs [data-testid="common-footer"] [data-testid="agency-logo"] { pointer-events: none !important; cursor: default !important; }
+/* "Back to Website": a link set in Hostfully (Direct Booking Engine > Page navigation), styled like the
+   site nav. On phones Hostfully folds its header links into a menu button, which only held Home and
+   Book Now (both hidden), so the link stays out in the header on every screen. */
+.hf-dbs [data-testid="common-header"] nav { display: flex !important; align-items: center; }
+.hf-dbs [data-testid="header-navigation-link"] { color: #fff !important; font-size: 16px !important; font-weight: 500 !important; line-height: 1.5 !important; padding: 4px 0 !important; text-decoration: none !important; white-space: nowrap; }
+.hf-dbs [data-testid="header-navigation-link"]:hover { text-decoration: underline !important; text-underline-offset: 4px; }
+/* the arrow is decoration only: screen readers skip it (the "/ ''" part); the first line is for older browsers */
+.hf-dbs :is([data-testid="header-navigation-link"], [data-testid="common-footer"] [data-testid="navigation-link"])::before { content: '\2190'; content: '\2190' / ''; display: inline-block; margin-right: 6px; text-decoration: none; }
+@media (max-width: 575.98px) {
+  .hf-dbs [data-testid="header-navigation-link"] { font-size: 14px !important; }
+}
+/* "Back to Website" is 29px tall on phones: a bigger area to tap (about 45px), invisible, so nothing looks
+   or moves differently (it stays clear of the logo, which isn't a link) */
+.hf-dbs [data-testid="common-header"] [data-testid="header-navigation-link"] { position: relative; }
+.hf-dbs [data-testid="common-header"] [data-testid="header-navigation-link"]::after { content: ''; position: absolute; inset: -8px -6px; }
 
 /* ---------- Property page ---------- */
 .hf-dbs [data-testid="information"] {
@@ -92,15 +114,27 @@ body.hf-dbs label {
   line-height: 1.6 !important;
   color: #0A3B2E !important;
 }
-/* US spelling in Hostfully's heading */
+/* UK spelling: Hostfully's heading says "Neighborhood". The added word is skipped by screen readers
+   (the "/ ''" part), so they read the heading once, not twice. The first content line is for older
+   browsers that don't understand that part. */
 .hf-dbs [data-testid="information-neighbourhood"] h3 { font-size: 0 !important; }
-.hf-dbs [data-testid="information-neighbourhood"] h3::after { content: 'Neighbourhood'; font-size: 24px; }
+.hf-dbs [data-testid="information-neighbourhood"] h3::after { content: 'Neighbourhood'; content: 'Neighbourhood' / ''; font-size: 24px; }
 
 /* Address, guests and bedrooms line, and the section tabs in brand green */
 .hf-dbs [data-testid="information-address"],
 .hf-dbs [data-testid^="information-"][data-testid$="-tag"],
 .hf-dbs [data-testid="page-links"] a {
   color: #0A3B2E !important;
+}
+/* The place name in the heading font, and the facts smaller with their icons in the website's gold
+   (#CFAF3C, the colour of the icons on fairwayescapes.co.uk). 15px matches the facts on the home page card. */
+.hf-dbs [data-testid="information-address"] { font-family: 'DM Serif Display', Georgia, serif !important; font-size: 22px !important; line-height: 1.25 !important; }
+.hf-dbs [data-testid^="information-"][data-testid$="-tag"] { font-size: 15px !important; line-height: 1.5 !important; gap: 6px !important; }
+.hf-dbs [data-testid^="information-"][data-testid$="-tag"] svg { width: 20px !important; height: 20px !important; color: #CFAF3C !important; fill: #CFAF3C !important; }
+/* On phones the four facts don't fit on one line (they need about 420px), so "2 bathrooms" dropped onto
+   a line of its own: two by two instead, in two lined up columns */
+@media (max-width: 479.98px) {
+  .hf-dbs div:has(> [data-testid="information-guests-tag"]) { display: grid !important; grid-template-columns: repeat(2, max-content); column-gap: 24px !important; row-gap: 8px !important; }
 }
 /* The tabs bar sticks to the top as you scroll: same background as the page, not a white box.
    Hostfully sticks it 77px down, for a header that doesn't stick, so text showed through above it. */
@@ -109,23 +143,44 @@ body.hf-dbs label {
   top: 0 !important;
   box-shadow: 0 1px 0 rgba(10,59,46,.12);
 }
+/* The line under the current tab in the brand gold, like the icons above it. This sets Hostfully's own
+   theme colour for the tabs bar only (it is used there just for that line). */
+.hf-dbs [data-testid="page-links"] { --hf-colors-primary: #CFAF3C; }
 /* Hostfully fades the right edge of the tabs into white. Page colour instead, and no fade at all while
    the Reviews tab is hidden, as the other four tabs fit on a phone (the fade made "Map" look cut off) */
 .hf-dbs [data-testid="page-links"] ul::after { background: linear-gradient(to right, rgba(253,253,252,0), #FDFDFC) !important; }
 .hf-dbs:has([data-testid="reviews-empty"]) [data-testid="page-links"] ul::after { display: none !important; }
-
-/* Booking box */
-.hf-dbs [data-testid="booking-widget-total"] {
-  color: #0A3B2E !important;
-  font-size: 30px !important;
+/* Hostfully spaces the tabs 24px apart, so the four need 343px: on phones under 400px wide "Map" was cut
+   off at the edge. A 16px gap and 15px text (the size of the amenities) fits them down to 360px. */
+@media (max-width: 399.98px) {
+  .hf-dbs [data-testid="page-links"] ul { column-gap: 16px !important; }
+  .hf-dbs [data-testid="page-links"] ul a { font-size: 15px !important; }
 }
-.hf-dbs [data-testid="property-details-widget"] [data-testid="app-button"] {
-  border-radius: 6px !important;
-  font-weight: 500 !important;
+/* and on the smallest phones (320px wide) a 12px gap and 14px text */
+@media (max-width: 359.98px) {
+  .hf-dbs [data-testid="page-links"] ul { column-gap: 12px !important; }
+  .hf-dbs [data-testid="page-links"] ul a { font-size: 14px !important; }
 }
 
 /* Booking box: same fields, corners, button and card as the booking box on the website */
+.hf-dbs [data-testid="booking-widget-total"] {
+  color: #0A3B2E !important;
+  font-size: 32px !important;
+}
 .hf-dbs aside[data-testid="property-details-widget"] { border: 1px solid rgba(10,59,46,.12) !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(10,59,46,.07) !important; padding: 24px !important; }
+/* On phones the "I'm not a robot" box (a fixed 304px) plus the padding held the booking box, and with it
+   the whole page, at 354px or wider: off centre on a 390 phone, touching the edge on a 375 one and
+   sliding sideways on a 360 one. This lets the box fit the page; the robot box still sits inside it. */
+@media (max-width: 991.98px) {
+  .hf-dbs aside[data-testid="property-details-widget"] { min-width: 0 !important; }
+}
+/* Large phones on their side and small tablets (576px to 767px): Hostfully puts the booking box beside the
+   text, leaving the text a column only 219px wide at 576 (the page slid sideways and the tabs were cut).
+   One column as on phones instead, with the booking box under the facts. */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .hf-dbs div:has(> aside[data-testid="property-details-widget"]) { grid-template-columns: minmax(0,1fr) !important; }
+  .hf-dbs aside[data-testid="property-details-widget"] { grid-area: auto !important; }
+}
 .hf-dbs [data-testid="property-details-widget"] input,
 .hf-dbs [data-testid="property-details-widget"] textarea,
 .hf-dbs [data-testid="property-details-widget"] [data-testid="guests"],
@@ -146,18 +201,96 @@ body.hf-dbs label {
 .hf-dbs [data-testid="to-field"] * { color: rgba(10,59,46,.75) !important; }
 .hf-dbs [data-testid="booking-widget-nights-length"],
 .hf-dbs [data-testid="booking-widget-min-stay"] { font-size: 13px !important; }
-.hf-dbs [data-testid="property-details-widget"] [data-testid="app-button"] { min-height: 46px !important; font-size: 16px !important; }
+.hf-dbs [data-testid="property-details-widget"] [data-testid="app-button"] { border-radius: 6px !important; font-weight: 500 !important; min-height: 46px !important; font-size: 16px !important; }
 .hf-dbs [data-testid="property-details-widget"] [data-testid="app-button"]:hover { background-color: #072a21 !important; border-color: #072a21 !important; }
 .hf-dbs [data-testid="guests"] span { color: #0A3B2E !important; }
 /* Even 8px gaps between the fields (Hostfully has 2px between some and 10px between others) */
 .hf-dbs aside[data-testid="property-details-widget"] fieldset > div:has([data-testid="when-field-container"]) { gap: 8px !important; }
+/* Check in and Checkout 8px apart too (Hostfully has 2px), the chosen dates and guests the same size,
+   and a shorter booking note (an optional field) so Book Now sits higher */
+.hf-dbs :has(> [data-testid="from-field"]) { gap: 8px !important; }
+.hf-dbs [data-testid="from-field-value"],
+.hf-dbs [data-testid="to-field-value"],
+.hf-dbs [data-testid="guests"] span { font-size: 14px !important; }
+.hf-dbs aside textarea[data-testid="notes"] { height: 88px !important; min-height: 88px !important; }
+/* One 16px left edge for every label and placeholder, "Guests" centred with its value, and calmer
+   chosen values (14px medium, smaller arrow). What guests type is 14px on computers only: phones and
+   iPads keep 16px, as anything smaller makes them zoom in when a field is tapped. */
+.hf-dbs [data-testid="guests-field-container"] > label { margin-left: 16px !important; top: 10px !important; }
+.hf-dbs aside [data-testid="guests"] { padding-right: 16px !important; }
+.hf-dbs aside [data-testid="guests"] span,
+.hf-dbs [data-testid="from-field-value"],
+.hf-dbs [data-testid="to-field-value"] { font-weight: 500 !important; }
+.hf-dbs aside [data-testid="guests"] svg { width: 12px !important; height: 12px !important; opacity: .75; }
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  .hf-dbs aside input[data-testid="countryCode"],
+  .hf-dbs aside input[data-testid="email"],
+  .hf-dbs aside input[data-testid="name"],
+  .hf-dbs aside input[data-testid="phoneNumber"],
+  .hf-dbs aside textarea[data-testid="notes"] { font-size: 14px !important; }
+}
 @media (min-width: 992px) {
   /* the "I'm not a robot" box is a fixed 304px wide: sized down to line up with the fields */
   .hf-dbs aside[data-testid="property-details-widget"] fieldset > div:has(iframe[title="reCAPTCHA"]) > div { transform: scale(.8882); transform-origin: center top; }
   .hf-dbs aside[data-testid="property-details-widget"] fieldset > div:has(iframe[title="reCAPTCHA"]) { height: 70px !important; }
 }
-/* (The booking box is not made sticky: once dates are picked it grows taller than a laptop screen,
-   which would leave Book Now out of reach while scrolling.) */
+@media (min-width: 1200px) {
+  /* a roomier booking box on larger screens: 360px with the website box's 28px sides, so the
+     "I'm not a robot" box fits at its real 304px; the house name drops to 36px to stay on one line */
+  .hf-dbs :has(> aside[data-testid="property-details-widget"]) { grid-template-columns: minmax(0,1fr) 360px !important; }
+  .hf-dbs aside[data-testid="property-details-widget"] { padding: 24px 28px !important; }
+  .hf-dbs aside[data-testid="property-details-widget"] fieldset > div:has(iframe[title="reCAPTCHA"]) > div { transform: none; }
+  .hf-dbs aside[data-testid="property-details-widget"] fieldset > div:has(iframe[title="reCAPTCHA"]) { height: 78px !important; }
+  .hf-dbs [data-testid="information-name"] { font-size: 36px !important; }
+}
+/* The booking box follows the page on computers and upright tablets (768px and wider, where it sits
+   beside the text) whose screen is tall enough (940px) to show all of it, price breakdown included: on
+   shorter screens a sticky box would leave Book Now out of reach. If it ever grows taller than the
+   window while stuck, it scrolls inside itself. */
+@media (min-width: 768px) and (min-height: 940px) {
+  .hf-dbs aside[data-testid="property-details-widget"] { position: sticky !important; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; }
+}
+/* Hover, the same across the booking pages, on computers only (on phones and tablets a hover sticks
+   after a tap). Everything clickable answers the mouse in one of a few ways: fields go a little darker
+   grey, green text buttons get an underline (like "Back to Website" in the header), round and pill
+   buttons a pale green fill, calendar days gold (like the website's booking box), photos that open the
+   gallery dim a little, and solid green buttons go a darker green (set further up). */
+@media (hover: hover) {
+  .hf-dbs aside [data-testid="from-field"]:hover,
+  .hf-dbs aside [data-testid="to-field"]:hover,
+  .hf-dbs aside [data-testid="guests"]:hover,
+  .hf-dbs aside input:not(:focus):hover,
+  .hf-dbs aside textarea:not(:focus):hover { background-color: rgba(12,12,12,.08) !important; }
+  .hf-dbs .rdp-day:not(.rdp-disabled):not(.rdp-selected):not([data-testid="property-calendar"] .rdp-day) .rdp-day_button:hover { background: #CFAF3C !important; color: #0A3B2E !important; }
+  .hf-dbs [data-testid="nights-toggle"]:hover,
+  .hf-dbs [data-testid^="amenity-category-trigger"]:hover span { text-decoration: underline !important; text-underline-offset: 4px; }
+  .hf-dbs [data-testid="price-details-toggle"]:hover,
+  .hf-dbs [data-testid="common-footer"] [data-testid="navigation-link"]:hover { text-decoration-thickness: 2px !important; }
+  .hf-dbs [data-testid="page-links"] a:hover::after { opacity: 1; }
+  .hf-dbs [data-testid="view-all-button"]:hover,
+  .hf-dbs :is([data-testid="increase"], [data-testid="decrease"]):not(:disabled):not([aria-disabled="true"]):hover,
+  .hf-dbs :is([data-testid="property-card-prev-button"], [data-testid="property-card-next-button"]):hover { background-color: #E4ECE8 !important; }
+  /* the calendar arrows are tall boxes, so the fill is a circle drawn behind the arrow */
+  .hf-dbs :is(.rdp-button_previous, .rdp-button_next):not(:disabled):not([aria-disabled="true"]):hover { background: radial-gradient(circle, #E4ECE8 16px, transparent 17px) !important; }
+  .hf-dbs img:is([data-testid="main-image"], [data-testid^="image-"]):hover { filter: brightness(.88); }
+}
+/* Section tabs on hover: a faint gold copy of the current tab's line, sitting exactly over where that
+   line goes, so the current tab looks the same */
+.hf-dbs [data-testid="page-links"] a { position: relative; }
+.hf-dbs [data-testid="page-links"] a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: rgba(207,175,60,.45); opacity: 0; pointer-events: none; }
+/* One "active" look in the booking box (white with a green edge, like a field being typed in) while
+   the calendar or guests panel is open, or a field has keyboard focus */
+.hf-dbs aside [data-testid="when"][aria-expanded="true"] :is([data-testid="from-field"], [data-testid="to-field"]),
+.hf-dbs aside [data-testid="when"]:focus-visible :is([data-testid="from-field"], [data-testid="to-field"]),
+.hf-dbs aside [data-testid="guests"][aria-expanded="true"],
+.hf-dbs aside [data-testid="guests"]:focus-visible { background-color: #fff !important; box-shadow: inset 0 0 0 1px #0A3B2E !important; }
+.hf-dbs aside :is([data-testid="when"], [data-testid="guests"]):focus-visible { outline: 0 !important; }
+/* The "Guests" label sits behind its field, so it vanished when the field turned white: in front now,
+   and clicks pass through it to the field */
+.hf-dbs aside [data-testid="guests-field-container"] > label { z-index: 2; pointer-events: none; }
+/* Hostfully left an outline on the guests field after choosing guests with the mouse (the dates
+   don't): gone, while keyboard users still get the active look */
+.hf-dbs aside [data-testid="guests"]:focus:not(:focus-visible) { outline: 0 !important; }
 
 /* Price breakdown that appears once dates are picked: green, easier to read, brand dividers */
 .hf-dbs [data-testid="price-details"] span,
@@ -166,6 +299,14 @@ body.hf-dbs label {
 .hf-dbs [data-testid="price-details"] div:empty { background-color: rgba(10,59,46,.12) !important; }
 .hf-dbs [data-testid="price-details"] div:empty + div:empty { display: none !important; }   /* Hostfully draws two lines in a row under Total Rent */
 .hf-dbs [data-testid="grand-total"] span { font-size: 16px !important; font-weight: 600 !important; }
+/* Breakdown: "Total Rent" and "Total Fees" hidden while each only repeats the single line above it
+   (they come back when there is more than one fee), and more room between the rows and before the Total */
+.hf-dbs [data-testid="rent-section"]:has(> :nth-child(3):last-child) > [data-testid="total-rent"],
+.hf-dbs [data-testid="fees-section"]:has(> :nth-child(3):last-child) > [data-testid="total-fees"] { display: none !important; }
+.hf-dbs [data-testid="price-details"] section > div { min-height: 32px; align-items: center; }
+.hf-dbs [data-testid="price-details"] h4 { margin: 10px 0 0 !important; }
+.hf-dbs [data-testid="grand-total"] { padding-top: 10px !important; min-height: 36px; align-items: center; }
+.hf-dbs [data-testid="price-details-toggle"] { margin-top: 6px !important; }
 
 /* Guests picker */
 .hf-dbs [data-testid="guests-popover"] { border: 1px solid rgba(10,59,46,.12) !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(10,59,46,.12) !important; }
@@ -176,12 +317,44 @@ body.hf-dbs label {
 
 /* Form errors: a deeper red (Hostfully's is too pale to read easily), a touch smaller, and the field outlined in red */
 .hf-dbs .field-error { color: #B42318 !important; font-size: 13px !important; margin-top: 2px !important; }
+/* The dates' error slot: Hostfully draws it as a 4px grey strip even when empty (a thin line under both date
+   fields). Hidden while empty; when there is an error it shows in the same red and size as the others. */
+.hf-dbs [data-testid="when-field-error"]:empty { display: none !important; }
+.hf-dbs [data-testid="when-field-error"] { background: transparent !important; color: #B42318 !important; font-size: 13px !important; margin-top: 2px !important; }
 .hf-dbs [data-testid="property-details-widget"] input[aria-invalid="true"] { border-color: #B42318 !important; background-color: #fff !important; }
 
 /* Amenities list in brand green, not grey */
 .hf-dbs [data-testid="property-amenities"] span,
 .hf-dbs [data-testid="property-amenities"] svg,
 .hf-dbs [data-testid="property-amenities"] [data-testid^="amenity-"] { color: #0A3B2E !important; }
+/* Each amenities list lined up with its category name (not the circle icon), with a little more room
+   above and below it, and the icons in the brand gold at 20px with 15px words, like the facts line under
+   the title. Phones show one column, tablets two, computers three. */
+.hf-dbs [data-testid="property-amenities"] div:has(> [data-testid^="amenity-"]:not([data-testid^="amenity-category"])) { padding: 8px 0 28px 37px !important; }
+.hf-dbs [data-testid="property-amenities"] [data-testid^="amenity-"]:not([data-testid^="amenity-category"]) { gap: 8px !important; font-size: 15px !important; }
+.hf-dbs [data-testid="property-amenities"] [data-testid^="amenity-"]:not([data-testid^="amenity-category"]) svg { width: 20px !important; height: 20px !important; color: #CFAF3C !important; fill: #CFAF3C !important; flex-shrink: 0; }
+/* on tablets, where the column is narrow, a long name can wrap onto two lines: the icon stays level
+   with the first line */
+.hf-dbs [data-testid="property-amenities"] [data-testid^="amenity-"]:not([data-testid^="amenity-category"]) { align-items: flex-start !important; }
+.hf-dbs [data-testid="property-amenities"] [data-testid^="amenity-"]:not([data-testid^="amenity-category"]) > div { margin-top: 1px; flex-shrink: 0; }
+/* The availability calendar on the house page, matched to the booking box calendar.
+   Hostfully shows three months on screens 1200px and wider, but they don't fit side by side, so the third
+   used to drop underneath. Here the three sit in one row, with the dates sized to fit the column and the
+   arrows at each end. Phones (one month) and tablets (two) keep their layout. */
+.hf-dbs [data-testid="property-calendar"] .rdp-root:has(> .rdp-months > .rdp-month:nth-child(3)) { container-type: inline-size; }
+.hf-dbs [data-testid="property-calendar"] .rdp-months:has(> .rdp-month:nth-child(3)) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px !important; max-width: none !important; }
+.hf-dbs [data-testid="property-calendar"] .rdp-months:has(> .rdp-month:nth-child(3)) .rdp-month_grid { width: 100% !important; table-layout: fixed; }
+.hf-dbs [data-testid="property-calendar"] .rdp-months:has(> .rdp-month:nth-child(3)) :is(td.rdp-day, th.rdp-weekday) { width: auto !important; }
+.hf-dbs [data-testid="property-calendar"] .rdp-months:has(> .rdp-month:nth-child(3)) td.rdp-day { height: 36px !important; height: calc((100cqw - 40px) / 21) !important; }
+/* dates and day names the same size and colour as the booking box calendar */
+.hf-dbs [data-testid="property-calendar"] td.rdp-day { font-size: 14px !important; }
+.hf-dbs [data-testid="property-calendar"] td.rdp-day:not(.rdp-today) { color: #212529 !important; }
+.hf-dbs [data-testid="property-calendar"] th.rdp-weekday { font-size: 11.6667px !important; color: #212529 !important; }
+/* past days and today faded and crossed out, like booked nights and like the booking box (Hostfully's
+   12 hour booking lead time and 4pm check in mean today can't be booked) */
+.hf-dbs [data-testid="property-calendar"] tr:has(~ tr td.rdp-today) td.rdp-day,
+.hf-dbs [data-testid="property-calendar"] td.rdp-day:has(~ td.rdp-today),
+.hf-dbs [data-testid="property-calendar"] td.rdp-today { opacity: .4; text-decoration: line-through; }
 /* Month names on the calendars, and the "View all" photos button, in brand green, not black */
 .hf-dbs .rdp-caption_label,
 .hf-dbs [data-testid="view-all-button"] { color: #0A3B2E !important; }
@@ -190,9 +363,11 @@ body.hf-dbs label {
 
 /* ---------- Home page ---------- */
 /* Home and search pages */
+/* "Book direct with us": a little more room under the photo */
 .hf-dbs [data-testid="welcome-title"] {
   color: #0A3B2E !important;
   font-size: 34px !important;
+  margin-top: 28px !important;
 }
 .hf-dbs main h2:not([data-testid^="agency-"]),
 .hf-dbs main h3,
@@ -205,8 +380,7 @@ body.hf-dbs label {
 .hf-dbs [data-testid="property-card-price-line"] > span:last-child,
 .hf-dbs [data-testid="property-card-total-summary"] { color: rgba(10,59,46,.75) !important; }
 
-/* Welcome text: a little more room under the photo, and a shorter line that breaks evenly */
-.hf-dbs [data-testid="welcome-title"] { margin-top: 28px !important; }
+/* Welcome text: a shorter line that breaks evenly */
 .hf-dbs [data-testid="welcome-content"] { max-width: 680px; margin-left: auto !important; margin-right: auto !important; line-height: 1.6 !important; text-wrap: balance; }
 
 /* The photo: shorter than Hostfully's 720px, so the house is in view without scrolling,
@@ -218,7 +392,7 @@ body.hf-dbs label {
 
 /* One house, so it is shown as one wide feature with a clear button, not a "Featured Properties" grid */
 .hf-dbs:has([data-testid="hero-container"]) section:has([data-testid="property-card"]) > h2 { display: none !important; }
-.hf-dbs:has([data-testid="hero-container"]) section:has([data-testid="property-card"]) { margin: 40px 0 72px !important; }
+.hf-dbs:has([data-testid="hero-container"]) section:has([data-testid="property-card"]) { margin: 72px 0 !important; }
 .hf-dbs:has([data-testid="hero-container"]) .infinite-scroll-component > div:has([data-testid="property-card"]) { grid-template-columns: minmax(0,1fr) !important; max-width: 1120px; margin: 0 auto !important; }
 .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] { position: relative !important; display: grid !important; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); background: #fff; border: 1px solid rgba(10,59,46,.12); border-radius: 12px; box-shadow: 0 10px 30px rgba(10,59,46,.07); overflow: hidden; }
 .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"],
@@ -234,13 +408,15 @@ body.hf-dbs label {
 .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-next-button"] { z-index: 2 !important; }
 .hf-dbs:has([data-testid="hero-container"]) main [data-testid^="property-card-"][data-testid$="-tag"] { font-size: 15px !important; }
 .hf-dbs:has([data-testid="hero-container"]) main div:has(> [data-testid="property-card-guests-tag"]) { gap: 6px 18px !important; flex-wrap: wrap !important; justify-content: flex-start !important; }
-.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-price-line"] { font-size: 16px !important; }
-.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-total-summary"] { font-size: 14px !important; color: rgba(10,59,46,.75) !important; }
-.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section::after { content: 'See the house and book'; display: inline-flex; align-self: flex-start; align-items: center; margin-top: 14px; padding: 12px 24px; border-radius: 6px; background: #0A3B2E; color: #fff; font-size: 16px; font-weight: 500; line-height: 1.5; }
+/* price in the serif like both booking boxes, a step below the house name; small text 13px like the boxes */
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-price-line"] { font-size: 15px !important; }
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-price-line"] > span:first-child { font-size: 28px !important; line-height: 1.1 !important; }
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-total-summary"] { font-size: 13px !important; }
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section::after { content: 'Check Availability'; display: inline-flex; align-self: flex-start; align-items: center; margin-top: 14px; padding: 11px 24px; border-radius: 6px; background: #0A3B2E; color: #fff; font-size: 16px; font-weight: 500; line-height: 1.5; }
 .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"]:hover > section::after { background: #072a21; }
-/* the logo stays put instead of sending guests to this page (Hostfully links it to the booking site home) */
-.hf-dbs [data-testid="common-header"] [data-testid="logo-link"],
-.hf-dbs [data-testid="common-footer"] [data-testid="agency-logo"] { pointer-events: none !important; cursor: default !important; }
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section > * { flex-grow: 0 !important; }
+/* the photo and its arrows sit above the whole card link, so the arrows still change the photo */
+.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"] { position: relative !important; z-index: 2 !important; }
 /* Tablets: photo on top, so the guests, bedrooms and bathrooms line isn't cut short */
 @media (min-width: 768px) and (max-width: 991.98px) {
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] { grid-template-columns: minmax(0,1fr); }
@@ -252,10 +428,10 @@ body.hf-dbs label {
 }
 @media (max-width: 767.98px) {
   .hf-dbs [data-testid="hero-container"] { height: 400px !important; }
-  /* the headline stays bigger than "Book direct with us" */
+  /* smaller headline on phones */
   .hf-dbs [data-testid="agency-headline"] { font-size: 40px !important; line-height: 1.1 !important; }
   .hf-dbs [data-testid="welcome-title"] { font-size: 28px !important; margin-top: 12px !important; }
-  .hf-dbs:has([data-testid="hero-container"]) section:has([data-testid="property-card"]) { margin: 32px 0 48px !important; }
+  .hf-dbs:has([data-testid="hero-container"]) section:has([data-testid="property-card"]) { margin: 48px 0 !important; }
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] { grid-template-columns: minmax(0,1fr); }
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"],
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"] > div,
@@ -263,10 +439,65 @@ body.hf-dbs label {
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"] img { height: 260px !important; }
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section { padding: 22px 20px 24px !important; }
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section a { font-size: 24px !important; }
+  .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-price-line"] > span:first-child { font-size: 24px !important; }
   .hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section::after { align-self: stretch; justify-content: center; }
 }
-.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card"] > section > * { flex-grow: 0 !important; }
-.hf-dbs:has([data-testid="hero-container"]) main [data-testid="property-card-banner"] { position: relative !important; z-index: 2 !important; }
+
+/* Search page (/search). Nothing on the site links here any more, but anyone who lands on it sees the house
+   in the same card as the home page, not Hostfully's small search card. These rules copy the home page card
+   rules above for the card in the list only (change both if the card changes), with the photo always on top.
+   Hostfully hides the map under 992px (its "Map View" button); from 992px, where the map shows, the card and
+   map sit side by side, level, half and half (40/60 from 1400px). */
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] { position: relative !important; display: grid !important; grid-template-columns: minmax(0,1fr); background: #fff; border: 1px solid rgba(10,59,46,.12); border-radius: 12px; box-shadow: 0 10px 30px rgba(10,59,46,.07); overflow: hidden; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"],
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] > div,
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] > div > div { height: 360px !important; min-height: 0 !important; border-radius: 0 !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] img { height: 360px !important; width: 100% !important; object-fit: cover !important; border-radius: 0 !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section { padding: 28px 32px 32px !important; justify-content: center; gap: 10px; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section a { font-family: 'DM Serif Display', Georgia, serif !important; font-size: 30px !important; line-height: 1.2 !important; color: #0A3B2E !important; text-decoration: none !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section a h3 { font-size: inherit !important; line-height: inherit !important; }
+/* the whole card opens the house, not just its name */
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-prev-button"],
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-next-button"] { z-index: 2 !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid^="property-card-"][data-testid$="-tag"] { font-size: 15px !important; }
+.hf-dbs [data-testid="search-properties-grid"] div:has(> [data-testid="property-card-guests-tag"]) { gap: 6px 18px !important; flex-wrap: wrap !important; justify-content: flex-start !important; }
+/* price in the serif like both booking boxes, a step below the house name; small text 13px like the boxes */
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-price-line"] { font-size: 15px !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-price-line"] > span:first-child { font-size: 28px !important; line-height: 1.1 !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-total-summary"] { font-size: 13px !important; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section::after { content: 'Check Availability'; display: inline-flex; align-self: flex-start; align-items: center; margin-top: 14px; padding: 11px 24px; border-radius: 6px; background: #0A3B2E; color: #fff; font-size: 16px; font-weight: 500; line-height: 1.5; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"]:hover > section::after { background: #072a21; }
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section > * { flex-grow: 0 !important; }
+/* the photo and its arrows sit above the whole card link, so the arrows still change the photo */
+.hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] { position: relative !important; z-index: 2 !important; }
+@media (max-width: 767.98px) {
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"],
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] > div,
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] > div > div,
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-banner"] img { height: 260px !important; }
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section { padding: 22px 20px 24px !important; }
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section a { font-size: 24px !important; }
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card-price-line"] > span:first-child { font-size: 24px !important; }
+  .hf-dbs [data-testid="search-properties-grid"] [data-testid="property-card"] > section::after { align-self: stretch; justify-content: center; }
+}
+@media (min-width: 992px) {
+  .hf-dbs main div:has(> * [data-testid="search-properties-grid"]):has(> * > [data-testid="map"]) { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; }
+  /* the map as tall as the card, so the two line up top and bottom */
+  .hf-dbs:has([data-testid="search-properties-grid"]) main div:has(> [data-testid="map"]) { align-self: stretch !important; height: auto !important; }
+  .hf-dbs:has([data-testid="search-properties-grid"]) main [data-testid="map"] { height: 100% !important; }
+}
+/* wide screens (1400px and up, Hostfully's next breakpoint): a smaller card and a bigger map, 40/60 */
+@media (min-width: 1400px) {
+  .hf-dbs main div:has(> * [data-testid="search-properties-grid"]):has(> * > [data-testid="map"]) { grid-template-columns: minmax(0,2fr) minmax(0,3fr) !important; }
+}
+/* the little card that opens on the map when the price pin is clicked: in the site's font (the map's own font
+   is Roboto), and the facts in full, not cut off with dots */
+.hf-dbs [data-testid="map"] [data-testid="property-card"] { font-family: Inter, Arial, sans-serif !important; }
+.hf-dbs [data-testid="map"] [data-testid^="property-card-"][data-testid$="-tag"] { font-size: 13px !important; overflow: visible !important; text-overflow: clip !important; flex-shrink: 0 !important; }
+.hf-dbs [data-testid="map"] div:has(> [data-testid="property-card-guests-tag"]) { flex-wrap: wrap !important; gap: 2px 12px !important; }
+/* and on phones Hostfully holds that card at 350px tall, leaving a white gap under the price: fit it to the card */
+.hf-dbs [data-testid="map"] div:has(> [data-testid="property-card"]) { min-height: 0 !important; }
 
 /* ---------- Payment overview: the page a guest lands on after Book now ---------- */
 /* A green band holds the greeting, the summary card sits over it like the booking box,
@@ -289,7 +520,11 @@ body.hf-dbs label {
 .hf-dbs [data-testid="payment-overview"] [data-testid="overview-header-subtitle"] { color: rgba(255,255,255,.85) !important; font-size: 17px !important; margin-top: 8px !important; }
 
 .hf-dbs [data-testid="overview-property-card"] { border-top: 0 !important; padding-top: 0 !important; border-bottom-color: rgba(10,59,46,.12) !important; }
-.hf-dbs [data-testid="overview-property-picture"] { border-radius: 8px !important; }
+.hf-dbs [data-testid="overview-property-picture"] { border-radius: 16px !important; }   /* as the house page photos */
+/* House name and place: the same pairing as the summary card beside it (name 22px in the heading font,
+   the line under it 16px) */
+.hf-dbs [data-testid="overview-property-name"] { font-size: 22px !important; line-height: 1.25 !important; }
+.hf-dbs [data-testid="overview-property-address"] { font-size: 16px !important; line-height: 1.5 !important; margin-top: 4px !important; }
 
 /* Figures in one column (Hostfully leaves the right third empty) */
 .hf-dbs [data-testid="payment-order-details"] [data-testid="booking-info-section"] > div,
@@ -297,12 +532,23 @@ body.hf-dbs label {
 .hf-dbs [data-testid="balance-deposit-row"] > :last-child,
 .hf-dbs [data-testid="balance-paylater-row"] > :last-child { text-align: right !important; font-size: 13px !important; opacity: .75; }
 .hf-dbs [data-testid="total-amount-row"] span { font-weight: 600 !important; }
+/* "Fee(s) £200" over "Cleaning fee £200": while there is only one fee, just the fee itself (the heading
+   comes back by itself if a second fee is ever added) */
+.hf-dbs [data-testid="fees-section"]:not(:has(> :nth-child(3))) > [data-testid="fees-section-header"] { display: none !important; }
+.hf-dbs [data-testid="fees-section"]:not(:has(> :nth-child(3))) > :nth-child(2) { padding-left: 0 !important; }
+/* "Rental (2 nights)" opens the nightly prices, but is only 29px tall: a bigger area to tap (about 45px),
+   invisible, so nothing looks or moves differently */
+.hf-dbs [data-testid="nights-toggle"] { position: relative; }
+.hf-dbs [data-testid="nights-toggle"]::after { content: ''; position: absolute; inset: -8px -6px; }
 .hf-dbs [data-testid="payment-overview"] hr { border: 0 !important; border-top: 1px solid rgba(10,59,46,.12) !important; background: none !important; opacity: 1 !important; }
 
 .hf-dbs [data-testid="cancellation-policy-section"] { max-width: 680px; }
 .hf-dbs [data-testid="cancellation-policy-section"] > div { display: block !important; }
 .hf-dbs [data-testid="cancellation-policy-section"] > :first-child,
-.hf-dbs [data-testid="cancellation-policy-section"] > :first-child span { font-family: 'DM Serif Display', Georgia, serif !important; font-weight: 400 !important; font-size: 22px !important; margin-bottom: 8px !important; }
+.hf-dbs [data-testid="cancellation-policy-section"] > :first-child span { font-family: 'DM Serif Display', Georgia, serif !important; font-weight: 400 !important; font-size: 22px !important; }
+/* the heading closer to its own text than to the line above it */
+.hf-dbs [data-testid="cancellation-policy-section"] > :first-child { padding-top: 20px !important; margin-bottom: 4px !important; }
+.hf-dbs [data-testid="cancellation-policy-section"] > :first-child span { margin-bottom: 0 !important; }
 
 /* Summary card */
 .hf-dbs [data-testid="payment-overview"] div:has(> [data-testid="widgetPropertyName"]) {
@@ -323,14 +569,13 @@ body.hf-dbs label {
 .hf-dbs [data-testid="widgetPropertyName"] { font-family: 'DM Serif Display', Georgia, serif !important; font-weight: 400 !important; font-size: 22px !important; line-height: 1.2 !important; }
 .hf-dbs [data-testid="widgetDates"] { font-size: 16px !important; font-weight: 500 !important; margin-top: 6px !important; }
 
-/* "Pay today" line and the button: bottle green (Hostfully hard codes grey) */
-.hf-dbs [data-testid="payment-overview"] div:has(> [data-testid="widgetPayToday-label"]) { background: #0A3B2E !important; border-radius: 6px !important; margin: 8px 0 0 !important; padding: 12px 14px !important; }
+/* "Pay today" line in the pale brand green with green words, so the button below it is the only solid
+   green bar (Hostfully hard codes grey); the button bottle green */
+.hf-dbs [data-testid="payment-overview"] div:has(> [data-testid="widgetPayToday-label"]) { background: #E4ECE8 !important; border-radius: 6px !important; margin: 8px 0 0 !important; padding: 12px 14px !important; }
 .hf-dbs [data-testid="payment-overview"] [data-testid="widgetPayToday-label"] { text-transform: lowercase; font-weight: 500 !important; }
 .hf-dbs [data-testid="payment-overview"] [data-testid="widgetPayToday-label"]::first-letter { text-transform: uppercase; }
-.hf-dbs [data-testid="payment-overview"] [data-testid="widgetPayToday-label"],
-.hf-dbs [data-testid="payment-overview"] [data-testid="widgetPayToday-value"],
 .hf-dbs [data-testid="payment-overview"] [data-testid="widgetConfirmButton"] { color: #fff !important; }
-.hf-dbs [data-testid="widgetConfirmButton"] { background: #0A3B2E !important; border-color: #0A3B2E !important; border-radius: 6px !important; width: 100% !important; min-height: 48px !important; font-weight: 500 !important; }
+.hf-dbs [data-testid="widgetConfirmButton"] { background: #0A3B2E !important; border-color: #0A3B2E !important; border-radius: 6px !important; width: 100% !important; min-height: 46px !important; font-weight: 500 !important; }
 .hf-dbs [data-testid="widgetConfirmButton"]:hover { background: #072a21 !important; }
 
 @media (min-width: 992px) {
@@ -342,7 +587,7 @@ body.hf-dbs label {
   .hf-dbs [data-testid="overview-header"] { padding: 28px 0 32px !important; margin-bottom: 28px !important; }
   .hf-dbs [data-testid="payment-overview"] [data-testid="overview-header-title"] { font-size: 30px !important; }
 }
-@media (min-width: 576px) and (max-width: 991.98px) {
+@media (min-width: 768px) and (max-width: 991.98px) {
   /* Hostfully squeezes the summary box to 224px here: give it room, photo on top of the house name */
   .hf-dbs [data-testid="payment-overview"] > div:last-child { grid-template-columns: minmax(0,1fr) 290px !important; column-gap: 24px !important; }
   .hf-dbs [data-testid="payment-overview"] div:has(> [data-testid="widgetPropertyName"]) { padding: 20px !important; }
@@ -354,11 +599,36 @@ body.hf-dbs label {
   .hf-dbs [data-testid="widgetConfirmButton"] { font-size: 14px !important; padding: 6px 8px !important; }
   .hf-dbs [data-testid="overview-property-card"] { display: flex !important; flex-direction: column !important; gap: 16px !important; }
   .hf-dbs [data-testid="overview-property-picture"] { width: 100% !important; max-width: none !important; height: 220px !important; object-fit: cover !important; }
+  /* house name and place the same size as the summary card's name and dates in this range */
+  .hf-dbs [data-testid="overview-property-name"] { font-size: 18px !important; }
+  .hf-dbs [data-testid="overview-property-address"] { font-size: 15px !important; }
+}
+/* Large phones on their side and small tablets (576px to 767px): next to the summary card the details had
+   only a 200px column (dates and "Rental (2 nights)" wrapping), so one column as on phones, the summary
+   card under the details and Hostfully's bar at the foot of the screen */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .hf-dbs [data-testid="payment-overview"] > div:last-child { grid-template-columns: minmax(0,1fr) !important; }
+  .hf-dbs [data-testid="overview-property-card"] { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+  .hf-dbs [data-testid="overview-property-picture"] { width: 100% !important; max-width: none !important; height: 260px !important; object-fit: cover !important; }
 }
 @media (max-width: 575.98px) {
   .hf-dbs [data-testid="payment-overview"] [data-testid="overview-header-title"] { font-size: 26px !important; }
   .hf-dbs [data-testid="payment-overview"] [data-testid="overview-header-subtitle"] { font-size: 15px !important; }
   .hf-dbs [data-testid="overview-property-picture"] { width: 100% !important; height: 200px !important; object-fit: cover !important; }
+  /* a little less padding in the summary card, so "Deposit Payment (10% due)" fits on one line */
+  .hf-dbs [data-testid="payment-overview"] div:has(> [data-testid="widgetPropertyName"]) { padding: 20px !important; }
+}
+/* Phones and large phones on their side (under 768px), where Hostfully shows its bar */
+@media (max-width: 767.98px) {
+  /* Hostfully's bar fixed to the bottom of the screen ("Pay today" and the button): a gap between the two */
+  .hf-dbs [data-testid="payment-overview"] .position-fixed div:has(> [data-testid="widgetPayToday-label"]) { margin-bottom: 8px !important; }
+  /* Hostfully hides that bar while the whole summary card is on screen and shows it the rest of the time,
+     so at the foot of the page both showed "Pay today" and the button. While the bar shows, the card's
+     own pair is hidden (left in place, not removed, so the card keeps its height and Hostfully's switch
+     doesn't flicker): one "Pay today" and one button on screen at every point of the page. */
+  .hf-dbs:has([data-testid="payment-overview"] .position-fixed:not(.d-none) [data-testid="widgetConfirmButton"]) [data-testid="payment-overview"] div:has(> [data-testid="widgetPropertyName"]) > :is(div:has(> [data-testid="widgetPayToday-label"]), div:has(> [data-testid="widgetPayToday-label"]) ~ hr, [data-testid="widgetConfirmButton"]) { visibility: hidden !important; }
+  /* room under the footer for the bar, which otherwise covered the email and "Back to Website" */
+  .hf-dbs:has([data-testid="payment-overview"]) [data-testid="common-footer"] { padding-bottom: 198px !important; }
 }
 
 /* ---------- Removed: things a one house site doesn't need ---------- */
@@ -368,7 +638,7 @@ body.hf-dbs label {
 .hf-dbs [data-testid="book-now-link"],
 .hf-dbs [data-testid="mobile-menu-button"],                    /* phone menu that only held those two */
 .hf-dbs [data-testid="common-footer"] a[href="/"]:not([data-testid]),
-.hf-dbs [data-testid="common-footer"] a[href="/search"],       /* Home and Book Now in the footer */
+.hf-dbs [data-testid="common-footer"] a[href="/search"],       /* Home and Book Now in the footer (by address; also hidden by position further down, each a backup for the other) */
 .hf-dbs [data-testid="common-footer-agency-phone"],            /* the site footer shows email only */
 .hf-dbs [data-testid="information-notes"],                     /* repeats the description almost word for word */
 .hf-dbs [data-testid="promoCode-field-container"],             /* no promo codes in use */
@@ -410,6 +680,20 @@ body.hf-dbs label {
   font-size: 16px !important;
   font-weight: 500 !important;
   padding: 10px 24px !important;
+  height: auto !important;           /* Hostfully fixes it at 40px; 46px like every other button on the booking site */
+  min-height: 46px !important;
+}
+/* The heading and message share their words out evenly over the lines, so no single word
+   ("URL!", "for!") is left on a line of its own. Same as the welcome text on the home page. */
+.hf-dbs div:has(> section a[href*="hostfully.com"]) > main :is(h1, p) {
+  text-wrap: balance;
+}
+/* The message sits in the middle of the space between the header and footer, like the website's
+   own 404 page. On phones there's no spare space, so nothing changes there. */
+.hf-dbs main:has(> div > div > section a[href*="hostfully.com"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
 }
 @media (min-width: 768px) {
   /* centred on bigger screens too, as it is on phones */
@@ -417,8 +701,10 @@ body.hf-dbs label {
   .hf-dbs div:has(> section a[href*="hostfully.com"]) > main section :is(h1, p) { text-align: center !important; }
   .hf-dbs div:has(> section a[href*="hostfully.com"]) > main section button { align-self: center !important; }
 }
-/* Footer Home and Book Now on any page, whatever address Hostfully gives them */
-.hf-dbs [data-testid="common-footer"] [data-testid="agency-logo"] ~ div {
+/* Footer Home and Book Now on any page, whatever address Hostfully gives them: every link beside the
+   logo except the ones set in Hostfully's Page navigation (also hidden by address in the Removed list
+   above, each a backup for the other) */
+.hf-dbs [data-testid="common-footer"] [data-testid="agency-logo"] ~ div a:not([data-testid="navigation-link"]) {
   display: none !important;
 }
 
@@ -468,22 +754,34 @@ body.hf-dbs label {
   font-weight: 600;
   margin-bottom: 4px;
 }
-/* The website link reads as a proper way back */
-.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"] {
-  font-size: 0 !important;
+/* Order: logo, then Contact and email, then "Back to Website". That link is set in Hostfully
+   (Direct Booking Engine > Page navigation) and Hostfully puts it beside the logo, so the logo's row is
+   unwrapped (display: contents) to let the three be put in order. */
+.hf-dbs [data-testid="common-footer"] > div:has(> [data-testid="agency-logo"]) { display: contents !important; }
+.hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"],
+.hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"] ~ div {
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  box-sizing: border-box !important;
 }
-.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"]::after {
-  content: 'Back to fairwayescapes.co.uk  \2192';
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: underline;
+.hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"] { order: 1; }
+.hf-dbs [data-testid="agency-info"] { order: 2; }
+.hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"] ~ div { order: 3; }
+/* Hostfully also prints the website address under the email: the link above replaces it */
+.hf-dbs [data-testid="agency-info"] > a { display: none !important; }
+.hf-dbs [data-testid="common-footer"] [data-testid="navigation-link"] {
+  display: inline-block !important;
+  padding: 7px 0 !important;         /* a 32px tap area */
+  line-height: 18px !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-decoration: underline !important;
   text-underline-offset: 3px;
-}
-.hf-dbs [data-testid="common-footer"] a[href^="https://www.fairwayescapes.co.uk"] {
-  margin-top: 12px !important;
-  display: inline-flex !important;   /* a taller tap area (was 21px, under the 24px minimum) */
-  align-items: center;
-  min-height: 32px;
 }
 
 /* ---------- Page width: the same as fairwayescapes.co.uk ---------- */
@@ -493,16 +791,17 @@ body.hf-dbs label {
 @media (min-width: 1200px) {
   .hf-dbs main.hf-dbs-content { max-width: calc(1280px + 10vw) !important; padding-left: 5vw !important; padding-right: 5vw !important; margin-left: auto !important; margin-right: auto !important; }
   .hf-dbs [data-testid="common-header"] { padding-left: 5vw !important; padding-right: 5vw !important; }
-  .hf-dbs [data-testid="common-footer"] > * { max-width: calc(1280px + 10vw) !important; padding-left: 5vw !important; padding-right: 5vw !important; }
+  .hf-dbs [data-testid="common-footer"] > *,
+  .hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"],
+  .hf-dbs [data-testid="common-footer"] > div > [data-testid="agency-logo"] ~ div { max-width: calc(1280px + 10vw) !important; padding-left: 5vw !important; padding-right: 5vw !important; }
   .hf-dbs .container:has([data-testid="payment-overview"]) { padding-left: 0 !important; padding-right: 0 !important; }
 }
 
 /* ---------- Tablets and up ---------- */
 @media (min-width: 576px) {
-  /* Two cards a row (search page), so the guests and bedrooms line isn't cut off with dots,
-     and the one house isn't a small card in a row of three on a computer */
+  /* One card a row (search page): the one house fills the list, in the home page card (see "Search page") */
   .hf-dbs .infinite-scroll-component > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 
@@ -524,4 +823,8 @@ body.hf-dbs label {
   .hf-dbs [data-testid="logo-link"] img {
     height: 44px !important;
   }
+}
+/* the smallest phones (320px): a slightly smaller logo keeps a gap before "Back to Website" */
+@media (max-width: 359.98px) {
+  .hf-dbs [data-testid="logo-link"] img { height: 38px !important; }
 }
